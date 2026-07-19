@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # 1. Servisimiz: Veri Tabanı (PostgreSQL)
+  db:
+    image: postgres:15
+    container_name: benim_postgres_konteynerim
+    restart: always
+    environment:
+      POSTGRES_USER: duygu
+      POSTGRES_PASSWORD: sifre123
+      POSTGRES_DB: TEST_DB
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data:/var/lib/postgresql/data
+
+  # 2. Servisimiz: Bizim yazdığımız Python Uygulaması
+  python_app:
+    image: python:3.10-slim
+    container_name: benim_python_uygulamam
+    volumes:
+      - ./app:/app
+    working_dir: /app
+    environment:
+      - POSTGRES_USER=duygu
+      - POSTGRES_PASSWORD=sifre123
+      - POSTGRES_DB=TEST_DB
+    # Önce bağımlılıkları kur, sonra scripti çalıştır diyoruz
+    command: sh -c "pip install -r requirements.txt && python script.py"
+    depends_on:
+      - db
